@@ -1,8 +1,9 @@
 from pathlib import Path
 from PySide6.QtCore import QTimer
 
-LOG = Path(r"c:\Users\chen\Desktop\RF\scripts\addon_debug.log")
-FIG_DIR = Path(r"c:\Users\chen\Desktop\RF\figures")
+ROOT = Path(__file__).resolve().parent.parent
+LOG = ROOT / "scripts" / "addon_debug.log"
+FIG_DIR = ROOT / "figures"
 _STARTED = False
 _TIMER = None
 
@@ -24,7 +25,7 @@ def run_capture():
         try:
             wrk = de.active_workspace()
         except RuntimeError:
-            wrk = de.open_workspace(r"c:\Users\chen\Desktop\RF\RF_Matching_wrk")
+            wrk = de.open_workspace(str(ROOT / "RF_Matching_wrk"))
         log(f"workspace: {wrk.path}")
 
         for cell, out_name in [

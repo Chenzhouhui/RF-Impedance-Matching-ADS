@@ -250,7 +250,7 @@ def main():
         "task2_single_stub_solutions": stub_solutions,
     }
 
-    out_path = Path(r"c:\Users\chen\Desktop\RF\results\theory_summary.json")
+    out_path = Path(__file__).resolve().parent.parent / "results" / "theory_summary.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary, indent=2, ensure_ascii=False))

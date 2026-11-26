@@ -12,7 +12,7 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["figure.dpi"] = 300
 
-ROOT = Path(r"c:\Users\chen\Desktop\RF")
+ROOT = Path(__file__).resolve().parent.parent
 SIM_DIR = ROOT / "ads_sim"
 FIG_DIR = ROOT / "figures"
 RES_DIR = ROOT / "results"

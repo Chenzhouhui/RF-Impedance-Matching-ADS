@@ -7,9 +7,11 @@ from pathlib import Path
 
 from PIL import Image
 
-WRK_DIR = Path(r"c:\Users\chen\Desktop\RF\RF_Matching_wrk")
-FIG_DIR = Path(r"c:\Users\chen\Desktop\RF\figures")
-DDS_EXE = r"C:\Program Files\Keysight\ADS2026\bin\dds.exe"
+ROOT = Path(__file__).resolve().parent.parent
+WRK_DIR = ROOT / "RF_Matching_wrk"
+FIG_DIR = ROOT / "figures"
+ADS_DIR = os.environ.get("HPEESOF_DIR", r"C:\Program Files\Keysight\ADS2026")
+DDS_EXE = str(Path(ADS_DIR) / "bin" / "dds.exe")
 
 user32 = ctypes.windll.user32
 gdi32 = ctypes.windll.gdi32

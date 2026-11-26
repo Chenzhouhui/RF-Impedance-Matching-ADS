@@ -4,9 +4,10 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QApplication, QMainWindow
 
-LOG = Path(r"c:\Users\chen\Desktop\RF\scripts\dds_addon.log")
-WRK_DIR = Path(r"c:\Users\chen\Desktop\RF\RF_Matching_wrk")
-FIG_DIR = Path(r"c:\Users\chen\Desktop\RF\figures")
+ROOT = Path(__file__).resolve().parent.parent
+LOG = ROOT / "scripts" / "dds_addon.log"
+WRK_DIR = ROOT / "RF_Matching_wrk"
+FIG_DIR = ROOT / "figures"
 _TIMER = None
 
 

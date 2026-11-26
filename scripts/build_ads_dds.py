@@ -2,7 +2,7 @@ import re
 from pathlib import Path
 import keysight.ads.dds as dds
 
-WRK_DIR = Path(r"c:\Users\chen\Desktop\RF\RF_Matching_wrk")
+WRK_DIR = Path(__file__).resolve().parent.parent / "RF_Matching_wrk"
 
 
 def set_plot_axes(plot, title: str, ymin: float = -45.0, ymax: float = 0.0, ystep: float = 5.0):

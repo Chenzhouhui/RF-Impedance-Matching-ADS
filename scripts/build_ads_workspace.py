@@ -8,10 +8,10 @@ from keysight.ads.de import db_uu as db
 from keysight.edatoolbox import ads
 import keysight.ads.dataset as ds
 
-ROOT = Path(r"c:\Users\chen\Desktop\RF")
+ROOT = Path(__file__).resolve().parent.parent
 WRK_DIR = ROOT / "RF_Matching_wrk"
 DATA_DIR = WRK_DIR / "data"
-ADS_DIR = r"C:\Program Files\Keysight\ADS2026"
+ADS_DIR = os.environ.get("HPEESOF_DIR", r"C:\Program Files\Keysight\ADS2026")
 THEORY_PATH = ROOT / "results" / "theory_summary.json"
 
 

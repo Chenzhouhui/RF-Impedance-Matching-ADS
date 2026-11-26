@@ -1,12 +1,14 @@
 import json
+import os
 from pathlib import Path
 import numpy as np
 from keysight.edatoolbox import ads
 import keysight.ads.dataset as ds
 
-ADS_DIR = r"C:\Program Files\Keysight\ADS2026"
-SIM_DIR = Path(r"c:\Users\chen\Desktop\RF\ads_sim")
-THEORY_PATH = Path(r"c:\Users\chen\Desktop\RF\results\theory_summary.json")
+ROOT = Path(__file__).resolve().parent.parent
+ADS_DIR = os.environ.get("HPEESOF_DIR", r"C:\Program Files\Keysight\ADS2026")
+SIM_DIR = ROOT / "ads_sim"
+THEORY_PATH = ROOT / "results" / "theory_summary.json"
 
 
 def run_net(sim: ads.CircuitSimulator, name: str, netlist: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
