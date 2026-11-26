@@ -1,0 +1,6 @@
+Options ResourceUsage=yes UseNutmegFormat=no EnableOptim=no TopDesignName="orig_load"
+Port:Term1 n1 0 Num=1 Z=50 Ohm
+R:R1 n1 n2 R=30 Ohm
+C:C1 n2 0 C=1.658 pF
+SweepPlan:SP_Plan Start=1.0 GHz Stop=4.0 GHz Step=1 MHz
+S_Param:SP1 SweepVar="freq" SweepPlan="SP_Plan" CalcS=yes CalcZ=yes

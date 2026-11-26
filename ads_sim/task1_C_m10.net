@@ -1,0 +1,8 @@
+Options ResourceUsage=yes UseNutmegFormat=no EnableOptim=no TopDesignName="task1_C_m10"
+Port:Term1 n1 0 Num=1 Z=50 Ohm
+C:Cm n1 0 C=0.97462100 pF
+L:Lm n1 n2 L=4.27673312 nH
+R:R1 n2 n3 R=30 Ohm
+C:C1 n3 0 C=1.658 pF
+SweepPlan:SP_Plan Start=1.0 GHz Stop=4.0 GHz Step=1 MHz
+S_Param:SP1 SweepVar="freq" SweepPlan="SP_Plan" CalcS=yes CalcZ=yes

@@ -1,0 +1,31 @@
+; Top Design: "RF_Matching_lib:Task3_Compare:schematic"
+; Netlisted using Hierarchy Policy: "Standard"
+
+Options ResourceUsage=yes UseNutmegFormat=no EnableOptim=no TopDesignName="RF_Matching_lib:Task3_Compare:schematic" DcopOutputNodeVoltages=yes DcopOutputPinCurrents=yes DcopOutputAllSweepPoints=no DcopOutputDcopType=0
+Port:Term1  N__1 0 Num=1 Z=50 Ohm Noise=yes 
+R:RL_orig  N__1 N__0 R=30 Ohm Noise=yes 
+C:CL_orig  N__0 0 C=1.658 pF 
+Port:Term2  N__4 0 Num=2 Z=50 Ohm Noise=yes 
+C:Cm_L  N__4 0 C=1.0829 pF 
+L:Lm_L  N__4 N__8 L=4.2767 nH Noise=yes  
+R:RL_L  N__8 N__7 R=30 Ohm Noise=yes 
+C:CL_L  N__7 0 C=1.658 pF 
+Port:Term3  N__3 0 Num=3 Z=50 Ohm Noise=yes 
+TLIN:TL_stub_stub  N__3 N__6 Z=50 Ohm E=49.10 deg F=2.4 GHz 
+TLIN:TL_main_stub  N__3 N__12 Z=50 Ohm E=75.00 deg F=2.4 GHz 
+R:RL_stub  N__12 N__11 R=30 Ohm Noise=yes 
+C:CL_stub  N__11 0 C=1.658 pF 
+S_Param:SP1 CalcS=yes CalcY=no CalcZ=yes GroupDelayAperture=1e-4 FreqConversion=no FreqConversionPort=1 StatusLevel=2 CalcNoise=no SortNoise=0 BandwidthForNoise=1.0 Hz DevOpPtLevel=0 SPSS_WSP=yes \
+SweepVar="freq" SweepPlan="SP1_stim" OutputPlan="SP1_Output" 
+
+SweepPlan: SP1_stim Start=1.0 GHz Stop=4.0 GHz Step=1 MHz 
+
+OutputPlan:SP1_Output \
+      Type="Output" \
+      UseEquationNestLevel=yes \
+      EquationNestLevel=2 \
+      UseSavedEquationNestLevel=yes \
+      SavedEquationNestLevel=2
+
+#load "python","LinearCollapse"
+Component Module="LinearCollapse" Type="ModelExtractor" NetworkRepresentation=2

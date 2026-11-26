@@ -1,0 +1,35 @@
+
+hpeesofsim (*) 630.shp Jul  1 2025, MINT version 5
+    (64-bit windows built: Tue Jul 01, 2025 18:06:08 -0700)
+
+***** Simulation started at Thu Nov 26 14:25:46 2026
+      Running on host: "DESKTOP-PO94OTQ"
+      In Directory: "c:\Users\chen\Desktop\RF\RF_Matching_wrk\data"
+      Process ID: 5876
+
+Parsing the netlist ...
+Flattening the netlist ...
+
+CT Sweep1[1] <Task1_Sweep_L.net>   Lm_val=(3.4214->5.1321)
+
+SP Sweep1[1].SP1[1/5] <Task1_Sweep_L.net>  Lm_val=3.4214  freq=(1 GHz->4 GHz)
+
+
+SP Sweep1[1].SP1[2/5] <Task1_Sweep_L.net>  Lm_val=3.8491  freq=(1 GHz->4 GHz)
+
+
+SP Sweep1[1].SP1[3/5] <Task1_Sweep_L.net>  Lm_val=4.2768  freq=(1 GHz->4 GHz)
+
+
+SP Sweep1[1].SP1[4/5] <Task1_Sweep_L.net>  Lm_val=4.7045  freq=(1 GHz->4 GHz)
+
+
+SP Sweep1[1].SP1[5/5] <Task1_Sweep_L.net>  Lm_val=5.1321  freq=(1 GHz->4 GHz)
+
+Checking for unresolved variables ...
+Flushing data (please wait) ...
+     ... data flush done.
+
+Resource usage:
+  Total stopwatch time     =     0.84 seconds.
+

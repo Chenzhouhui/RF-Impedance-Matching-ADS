@@ -1,0 +1,30 @@
+; Top Design: "RF_Matching_lib:Task1_Sweep_C:schematic"
+; Netlisted using Hierarchy Policy: "Standard"
+
+Options ResourceUsage=yes UseNutmegFormat=no EnableOptim=no TopDesignName="RF_Matching_lib:Task1_Sweep_C:schematic" DcopOutputNodeVoltages=yes DcopOutputPinCurrents=yes DcopOutputAllSweepPoints=no DcopOutputDcopType=0
+Port:Term1  N__1 0 Num=1 Z=50 Ohm Noise=yes 
+C:Cm  N__1 0 C=Cm_val pF 
+L:Lm  N__1 N__4 L=4.2767 nH Noise=yes  
+R:RL  N__4 N__8 R=30 Ohm Noise=yes 
+C:CL  N__8 0 C=1.658 pF 
+S_Param:SP1 CalcS=yes CalcY=no CalcZ=yes GroupDelayAperture=1e-4 FreqConversion=no FreqConversionPort=1 StatusLevel=2 CalcNoise=no SortNoise=0 BandwidthForNoise=1.0 Hz DevOpPtLevel=0 SPSS_WSP=yes \
+SweepVar="freq" SweepPlan="SP1_stim" OutputPlan="SP1_Output" 
+
+SweepPlan: SP1_stim Start=1.0 GHz Stop=4.0 GHz Step=1 MHz 
+
+OutputPlan:SP1_Output \
+      Type="Output" \
+      UseEquationNestLevel=yes \
+      EquationNestLevel=2 \
+      UseSavedEquationNestLevel=yes \
+      SavedEquationNestLevel=2
+
+#load "python","LinearCollapse"
+Component Module="LinearCollapse" Type="ModelExtractor" NetworkRepresentation=2
+
+X=1.0
+Cm_val=1.0829
+ParamSweep:Sweep1 SimInstanceName[1]="SP1" StatusLevel=2 SweepVar="Cm_val" SweepPlan="Sweep1_stim" 
+
+SweepPlan: Sweep1_stim Start=0.8663 Stop=1.2995 Step=0.1083 
+

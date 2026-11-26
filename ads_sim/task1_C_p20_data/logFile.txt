@@ -1,0 +1,20 @@
+
+hpeesofsim (*) 630.shp Jul  1 2025, MINT version 5
+    (64-bit windows built: Tue Jul 01, 2025 18:06:08 -0700)
+
+***** Simulation started at Thu Nov 26 14:14:46 2026
+      Running on host: "DESKTOP-PO94OTQ"
+      In Directory: "c:\Users\chen\Desktop\RF\ads_sim"
+      Process ID: 19528
+
+Parsing the netlist ...
+Flattening the netlist ...
+
+SP SP1[1] <task1_C_p20.net>   freq=(1 GHz->4 GHz)
+Checking for unresolved variables ...
+Flushing data (please wait) ...
+     ... data flush done.
+
+Resource usage:
+  Total stopwatch time     =     0.76 seconds.
+

@@ -1,0 +1,384 @@
+% !TeX program = xelatex
+% 射频电路设计仿真实验报告（广东工业大学模板）
+
+\documentclass[12pt, a4paper]{ctexart}
+\usepackage{GDUTReport}
+\usepackage{amssymb}
+\usepackage{float}
+
+\graphicspath{{figures/}{../figures/}}
+
+% 页面布局设置
+\setstretch{1.5}
+\setlength{\headheight}{20pt}
+
+% 字体设置
+\setmainfont{Times New Roman}
+
+% 封面内容
+{
+    \title{射频电路设计仿真实验报告}
+    \subtitle{基于 ADS 的射频阻抗变换与匹配网络设计}
+    \name{陈州辉}
+    \thenumber{3123009555}
+    \major{微电子科学与工程}
+    \class{微电子科学与工程1班}
+    \teacher{吴琼森}
+}
+
+\begin{document}
+
+% 封面
+\pagenumbering{gobble}
+\makecover
+
+% 摘要
+\newpage
+\begin{abstract}
+本文围绕射频电路中常见的复数负载阻抗匹配问题，基于 Keysight ADS 2026 仿真平台完成了中心频率 $2.4\text{ GHz}$ 处将 $30\,\Omega$ 电阻与 $1.658\text{ pF}$ 电容串联负载（$Z_L \approx 30 - j40\,\Omega$）匹配至 $50\,\Omega$ 参考阻抗的网络设计与性能对比研究。首先通过阻抗变换理论与 Smith 圆图求解出集总参数低通 L 型匹配网络（串联电感 $L_m = 4.2767\text{ nH}$、并联电容 $C_m = 1.0829\text{ pF}$）和理想传输线并联开路单支节匹配网络（主线电长度 $d = 75.00^\circ$、开路支节电长度 $l = 49.10^\circ$）；随后在 ADS 2026 中搭建理想元件原理图，在 $1.0\sim 4.0\text{ GHz}$ 频段内开展 S 参数仿真与参数扫描调谐分析。仿真结果表明：L 型匹配网络在 $2.4\text{ GHz}$ 处实现 $S_{11} = -101.238\text{ dB}$，$-10\text{ dB}$ 工作带宽达 $927.2\text{ MHz}$（相对带宽 $38.63\%$）；单支节匹配网络在 $2.4\text{ GHz}$ 处实现 $S_{11} = -81.221\text{ dB}$，$-10\text{ dB}$ 带宽为 $524.2\text{ MHz}$（相对带宽 $21.84\%$）。最后从变换机理、频率选择性、工程实现与频响色散等角度对比分析了两种方法及“单频匹配与宽带匹配”的本质差异。
+\par
+\textbf{关键词：} 阻抗匹配; Smith 圆图; L 型匹配网络; 单支节匹配; ADS 仿真
+\end{abstract}
+
+% 目录
+\tableofcontents
+\clearpage
+
+% 正文
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+%-------------------- 第一章 实验目的 --------------------
+\section{实验目的}
+\begin{enumerate}
+    \item 掌握射频电路中阻抗匹配的基本原理，理解负载阻抗、输入阻抗、反射系数与电压驻波比（VSWR）之间的定量关系。
+    \item 掌握 Smith 圆图（阻抗圆图与导纳圆图）在射频阻抗变换与匹配网络设计中的图解分析与工程应用方法。
+    \item 掌握集总参数 L 型匹配网络和传输线并联开路单支节匹配网络的理论推导与设计方法。
+    \item 熟悉 Keysight ADS 2026 软件的原理图绘制、S 参数仿真（S-Parameter Simulation）、Data Display 结果分析与参数扫描调谐操作。
+    \item 通过对比分析匹配网络的宽带频率响应，深入理解单频点匹配与宽带匹配的本质区别及物理制约机理。
+\end{enumerate}
+
+%-------------------- 第二章 实验条件与设计指标 --------------------
+\section{实验条件与设计指标}
+
+\subsection{设计指标与仿真模型假设}
+本实验要求在中心频率 $f_0 = 2.4\text{ GHz}$ 处，设计无耗阻抗匹配网络实现 $50\,\Omega$ 源端与给定复数负载之间的阻抗匹配。所有集总元件与传输线均采用理想模型，不考虑元件寄生参数与传输线损耗。主要设计指标如表~\ref{tab:specs} 所示。
+
+\begin{table}[H]
+    \centering
+    \caption{实验条件与主要设计指标}
+    \label{tab:specs}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{参数名称} & \textbf{设计要求} \\
+        \midrule
+        中心频率 $f_0$ & $2.4\text{ GHz}$ \\
+        系统参考阻抗 $Z_0$ & $50\,\Omega$ \\
+        负载电阻 $R_L$ & $30\,\Omega$ \\
+        负载电容 $C_L$（与 $R_L$ 串联） & $1.658\text{ pF}$ \\
+        仿真频率范围 & $1.0 \sim 4.0\text{ GHz}$（步长 $1\text{ MHz}$，共 $3001$ 点） \\
+        中心频率匹配指标 & $|S_{11}| < -20\text{ dB}$ \\
+        匹配带宽判据 & $|S_{11}| < -10\text{ dB}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{原始负载理论分析与未匹配仿真}
+在中心频率 $f_0 = 2.4\text{ GHz}$（$\omega_0 = 2\pi f_0 \approx 1.50796\times 10^{10}\text{ rad/s}$）处，串联负载电容 $C_L = 1.658\text{ pF}$ 的电抗为：
+\begin{equation}
+    X_{C_L} = -\frac{1}{2\pi f_0 C_L} = -\frac{1}{2\pi \times 2.4\times 10^9 \times 1.658\times 10^{-12}} \approx -39.9967\,\Omega \approx -40\,\Omega
+\end{equation}
+因此负载复阻抗为 $Z_L = R_L + jX_{C_L} = 30.000 - j39.997\,\Omega$。按 $Z_0 = 50\,\Omega$ 归一化后得到：
+\begin{equation}
+    z_L = \frac{Z_L}{Z_0} = 0.6000 - j0.7999, \qquad y_L = \frac{1}{z_L} = 0.6001 + j0.8000
+\end{equation}
+此时原始负载端反射系数、回波损耗及驻波比分别为：
+\begin{equation}
+    \Gamma_L = \frac{Z_L - Z_0}{Z_L + Z_0} = \frac{-20 - j39.997}{80 - j39.997} = 0.5000\angle -90.00^\circ
+\end{equation}
+\begin{equation}
+    |S_{11}|_{\text{dB}} = 20\log_{10}|\Gamma_L| = -6.02\text{ dB}, \qquad \text{VSWR} = \frac{1 + |\Gamma_L|}{1 - |\Gamma_L|} = 3.000
+\end{equation}
+在 ADS 2026 中对未匹配原始负载（见图~\ref{fig:ads_sch_task3} 第一支路，端口 \texttt{Term1}）进行 $1.0\sim 4.0\text{ GHz}$ S 参数仿真，测得 $2.4\text{ GHz}$ 处 $S_{11} = -6.021\text{ dB}$（见图~\ref{fig:ads_dds_task3} Marker \texttt{m\_orig}），全频段内回波损耗最优仅为 $-8.54\text{ dB}$（在 $4.0\text{ GHz}$ 处），远未达到 $|S_{11}| < -10\text{ dB}$ 要求，必须进行阻抗匹配。
+
+%-------------------- 第三章 任务一：集总参数 L 型阻抗匹配网络设计 --------------------
+\section{任务一：集总参数 L 型阻抗匹配网络设计}
+
+\subsection{拓扑结构选择与理论推导}
+观察原始负载，$R_L = 30\,\Omega < Z_0 = 50\,\Omega$ 且归一化电导 $g_L = 0.600 < 1$（等效并联电阻 $R_p = 83.33\,\Omega > 50\,\Omega$）。在 Smith 圆图上采用“先串联后并联”或“先并联后串联”均可到达圆心，共存在 4 组解析解（表~\ref{tab:l_solutions}）。
+
+\begin{table}[H]
+    \centering
+    \caption{负载 $Z_L = 30 - j39.997\,\Omega$ 在 $2.4\text{ GHz}$ 处的四组 L 型匹配网络理论解对比}
+    \label{tab:l_solutions}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{cllcc}
+        \toprule
+        \textbf{编号} & \textbf{拓扑结构（负载侧 $\to$ 源侧）} & \textbf{元件理论值（@2.4 GHz）} & \textbf{类型} & \textbf{-10 dB 理论带宽} \\
+        \midrule
+        \textbf{1A（选用）} & \textbf{串联电感 $L_m$ + 并联电容 $C_m$} & $L_m = 4.2767\text{ nH},\; C_m = 1.0829\text{ pF}$ & 低通 & $927.2\text{ MHz}$ ($38.63\%$) \\
+        1B & 串联电感 $L_1$ + 并联电感 $L_2$ & $L_1 = 1.0280\text{ nH},\; L_2 = 4.0609\text{ nH}$ & 双感 & $2101.4\text{ MHz}$ ($87.56\%$) \\
+        2A & 并联电感 $L_p$ + 串联电感 $L_s$ & $L_p = 10.691\text{ nH},\; L_s = 2.7069\text{ nH}$ & 双感 & $1454.8\text{ MHz}$ ($60.61\%$) \\
+        2B & 并联电感 $L_p$ + 串联电容 $C_s$ & $L_p = 2.5705\text{ nH},\; C_s = 1.6246\text{ pF}$ & 高通 & $>2021.0\text{ MHz}$ ($>84.2\%$) \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+任务要求“使用一个电感和一个电抗元件”，在 1A（低通型 $L+C$）与 2B（高通型 $L+C$）中，本文选用工程上最经典、兼具高次谐波抑制能力且通带边界清晰的\textbf{方案 1A（负载侧串联电感 $L_m$ + 源侧并联电容 $C_m$）}。推导过程如下：
+
+令串联电感 $L_m$ 引入感抗 $X_s = \omega_0 L_m > 0$，使中间阻抗 $Z_1 = R_L + jX'$ 恰好落在 $g = 1$ 等电导圆上：
+\begin{equation}
+    \text{Re}\left\{\frac{1}{R_L + jX'}\right\} = \frac{R_L}{R_L^2 + X'^2} = \frac{1}{Z_0} \implies X' = \sqrt{R_L(Z_0 - R_L)} \approx +24.4949\,\Omega
+\end{equation}
+由此求得串联感抗与电感量为：
+\begin{equation}
+    X_s = X' - X_{C_L} = 24.4949 - (-39.9967) = 64.4916\,\Omega \implies L_m = \frac{X_s}{2\pi f_0} = 4.2767\text{ nH}
+\end{equation}
+此时中间节点导纳为 $Y_1 = \frac{1}{30 + j24.4949} = 0.0200 - j0.01633\text{ S}$（归一化导纳 $y_1 = 1 - j0.8165$）。为抵消感性电纳，在端口并联电容 $C_m$（$B_p = \omega_0 C_m = +0.01633\text{ S}$）：
+\begin{equation}
+    C_m = \frac{B_p}{2\pi f_0} = \frac{0.0163299}{2\pi \times 2.4\times 10^9} = 1.0829\text{ pF}
+\end{equation}
+
+\subsection{ADS 原理图搭建与匹配前后仿真验证}
+在 Keysight ADS 2026 工作空间 \texttt{RF\_Matching\_wrk} 中搭建如图~\ref{fig:ads_sch_task1} 所示的理想 L 型匹配原理图（\texttt{Task1\_L\_Match}），设置 \texttt{S\_Param} 控制器扫描 $1.0\sim 4.0\text{ GHz}$（步长 $1\text{ MHz}$）。为了在同一坐标系中直观对比匹配前后的效果，图~\ref{fig:ads_dds_task1} 展示了 ADS Data Display 同时绘制的匹配前（虚线，\texttt{S(1,1)}）与匹配后（实线，\texttt{S(2,2)}）的 $S_{11}$ 频率响应曲线与 Smith 圆图轨迹。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{ads_sch_task1.png}
+    \caption{任务一：ADS 2026 集总参数 L 型阻抗匹配网络仿真原理图（\texttt{Task1\_L\_Match}）}
+    \label{fig:ads_sch_task1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{ads_dds_task1.png}
+    \caption{任务一：ADS Data Display 匹配前后对比（左：匹配前后 $S_{11}$ 频率响应；右：Smith 圆图轨迹及负载点 \texttt{m\_ZL} 与匹配点 \texttt{m4}）}
+    \label{fig:ads_dds_task1}
+\end{figure}
+
+从图~\ref{fig:ads_dds_task1} 的 ADS Marker 读数可以直接验证：
+\begin{itemize}
+    \item \textbf{匹配前后对比与中心频点指标}：匹配前（虚线），$2.400\text{ GHz}$ 处负载位于 Smith 圆图下半平面 Marker \texttt{m\_ZL} 所示位置（$z_L = 0.600 - j0.800$，$|S_{11}| = -6.021\text{ dB}$）；加入 L 型匹配网络后（红实线），$2.400\text{ GHz}$ 处 Marker \texttt{m1} 测得 $S_{11} = -101.238\text{ dB}$，Smith 圆图 Marker \texttt{m4} 精确落在圆心（$S = 8.671\times 10^{-6}\angle 160.159^\circ$，$z_{\text{in}} = 1.000 + j5.886\times 10^{-6}$），$\text{VSWR} = 1.000$，远优于 $|S_{11}| < -20\text{ dB}$ 要求。
+    \item \textbf{Smith 圆图变换过程}：原始负载 $z_L = 0.600 - j0.800$ 经串联电感 $L_m$ 沿等电阻圆 $r=0.6$ 顺时针向上移动至上半平面与 $g=1$ 圆的交点 $z_1 = 0.6 + j0.490$，随后经并联电容 $C_m$ 沿 $g=1$ 圆顺时针移动至圆心 $(1.0, 0.0)$。
+    \item \textbf{-10 dB 工作带宽}：由图~\ref{fig:ads_dds_task1} 中 Marker \texttt{m2} 与 \texttt{m3} 读出 $-10\text{ dB}$ 截止频率分别为 $f_L = 1.926\text{ GHz}$（$-10.003\text{ dB}$）与 $f_H = 2.853\text{ GHz}$（$-10.002\text{ dB}$），绝对工作带宽为 $\Delta f = 927.2\text{ MHz}$，相对带宽为 $38.63\%$。
+\end{itemize}
+
+\subsection{参数调谐影响分析}
+在 ADS 中建立参数扫描电路（\texttt{Task1\_Sweep\_L} 与 \texttt{Task1\_Sweep\_C}），利用 \texttt{VAR} 与 \texttt{ParamSweep} 控件分别对串联电感 $L_m$ 和并联电容 $C_m$ 施加 $\pm 10\%$、$\pm 20\%$ 扫描，ADS Data Display 结果如图~\ref{fig:ads_dds_task1_tune} 所示，定量统计见表~\ref{tab:task1_tuning}。
+
+\begin{figure}[H]
+    \centering
+    \subfigure[串联电感 $L_m$ 参数扫描（$3.421 \sim 5.132\text{ nH}$）]{
+        \includegraphics[width=0.475\textwidth]{ads_dds_task1_sweepL.png}
+    }
+    \hfill
+    \subfigure[并联电容 $C_m$ 参数扫描（$0.866 \sim 1.299\text{ pF}$）]{
+        \includegraphics[width=0.475\textwidth]{ads_dds_task1_sweepC.png}
+    }
+    \caption{任务一：ADS 2026 参数调谐扫描仿真结果}
+    \label{fig:ads_dds_task1_tune}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{L 型匹配网络元件参数变化对中心频率、$S_{11}$ 及带宽的影响（ADS 仿真数据）}
+    \label{tab:task1_tuning}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{调谐参数} & \textbf{谐振中心 $f_{\text{res}}$ (GHz)} & \textbf{2.4 GHz $S_{11}$ (dB)} & \textbf{谷值 $S_{11}$ (dB)} & \textbf{$Z_{\text{in}}$ (@2.4 GHz, $\Omega$)} & \textbf{-10 dB 带宽 (MHz)} \\
+        \midrule
+        标称值 ($4.277\text{ nH}, 1.083\text{ pF}$) & 2.400 & $-101.24$ & $-101.24$ & $50.00 + j0.00$ & 927.2 (38.63\%) \\
+        \midrule
+        $L_m - 20\%$ (3.421 nH) & 2.744 & $-13.55$ & $-24.41$ & $33.44 - j5.90$ & 1060.8 (44.20\%) \\
+        $L_m - 10\%$ (3.849 nH) & 2.558 & $-19.42$ & $-31.23$ & $40.68 - j2.67$ & 994.0 (41.42\%) \\
+        $L_m + 10\%$ (4.704 nH) & 2.263 & $-19.42$ & $-32.68$ & $61.89 + j1.26$ & 863.5 (35.98\%) \\
+        $L_m + 20\%$ (5.132 nH) & 2.144 & $-13.55$ & $-27.33$ & $76.61 - j0.35$ & 804.0 (33.50\%) \\
+        \midrule
+        $C_m - 20\%$ (0.866 pF) & 2.386 & $-21.79$ & $-21.84$ & $48.70 + j7.95$ & 1014.5 (42.27\%) \\
+        $C_m - 10\%$ (0.975 pF) & 2.398 & $-27.79$ & $-27.79$ & $49.67 + j4.06$ & 977.8 (40.74\%) \\
+        $C_m + 10\%$ (1.191 pF) & 2.395 & $-27.79$ & $-27.83$ & $49.67 - j4.06$ & 867.2 (36.13\%) \\
+        $C_m + 20\%$ (1.299 pF) & 2.385 & $-21.79$ & $-21.88$ & $48.70 - j7.95$ & 800.4 (33.35\%) \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+由图~\ref{fig:ads_dds_task1_tune} 与表~\ref{tab:task1_tuning} 可归纳出：
+\begin{enumerate}
+    \item \textbf{串联电感 $L_m$ 决定谐振中心频率与变换实部}：$L_m$ 偏移 $\pm 20\%$ 时，$f_{\text{res}}$ 大幅漂移（由 $2.744\text{ GHz}$ 移至 $2.144\text{ GHz}$），$2.4\text{ GHz}$ 处 $|S_{11}|$ 恶化至 $-13.55\text{ dB}$（图~\ref{fig:ads_dds_task1_tune}(a) Marker \texttt{m1} 测得 $-13.548\text{ dB}$），且电感越小网络有载 $Q$ 值越低、带宽越宽。
+    \item \textbf{并联电容 $C_m$ 主要调节输入虚部与匹配深度}：$C_m$ 偏移 $\pm 20\%$ 时，谐振中心保持在 $2.385\sim 2.400\text{ GHz}$ 附近，但谷值深度抬升至 $-21.79\text{ dB}$（图~\ref{fig:ads_dds_task1_tune}(b) Marker \texttt{m1} 测得 $-21.789\text{ dB}$），且 $C_m$ 增大使容性储能增加、工作带宽由 $1014.5\text{ MHz}$ 单调收窄至 $800.4\text{ MHz}$。
+\end{enumerate}
+
+%-------------------- 四、任务二：传输线单支节阻抗匹配网络设计 --------------------
+\section{任务二：传输线单支节阻抗匹配网络设计}
+
+\subsection{负载归一化、Smith 圆图分析与电长度求解}
+采用特性阻抗均为 $Z_0 = 50\,\Omega$ 的理想无耗主传输线与并联开路支节实现匹配。在 $2.4\text{ GHz}$ 处，归一化负载阻抗与导纳为 $z_L = 0.6000 - j0.7999$、$y_L = 0.6001 + j0.8000$，在 Smith 圆图上对应等反射系数圆 $|\Gamma| = 0.500$ 上的点 \texttt{m\_ZL}（见图~\ref{fig:ads_dds_task2} 右图）。
+
+从负载向波源方向沿主传输线移动电长度 $d$（即在 Smith 圆图上沿 $|\Gamma| = 0.500$ 圆顺时针旋转 $2d$）直至与 $g = 1$ 等电导圆相交。令 $t = \tan(\beta d)$，解析求解方程：
+\begin{equation}
+    t_{1,2} = \frac{x_L \pm \sqrt{r_L\left[(1 - r_L)^2 + x_L^2\right]}}{r_L - 1}
+\end{equation}
+求得交点导纳 $y_d = 1 \pm j1.1546$ 及两组理论解（表~\ref{tab:stub_solutions}）。
+
+\begin{table}[H]
+    \centering
+    \caption{单支节并联开路匹配网络的两组理论解及 ADS 仿真性能对比（@2.4 GHz）}
+    \label{tab:stub_solutions}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{cccccc}
+        \toprule
+        \textbf{解编号} & \textbf{主线电长度 $d$} & \textbf{交点导纳 $y_d$} & \textbf{开路支节电长度 $l$} & \textbf{总电长度 $d+l$} & \textbf{-10 dB 带宽 (MHz)} \\
+        \midrule
+        解 1 & $15.00^\circ$ ($0.0417\lambda$) & $1 + j1.1546$ & $130.90^\circ$ ($0.3636\lambda$) & $145.89^\circ$ & 665.5 (27.73\%) \\
+        \textbf{解 2（选用）} & \textbf{$75.00^\circ$ ($0.2083\lambda$)} & $1 - j1.1546$ & \textbf{$49.10^\circ$ ($0.1364\lambda$)} & \textbf{$124.10^\circ$} & \textbf{524.2 (21.84\%)} \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+本文选用\textbf{解 2（$d = 75.00^\circ$，$l = 49.10^\circ$）}作为设计方案：其总电长度更短（$124.10^\circ < 145.89^\circ$），物理尺寸更紧凑，且开路支节长度小于 $\lambda/4$（在 $2.4\text{ GHz}$ 处呈现纯容性电纳 $b_{\text{stub}} = \tan 49.10^\circ = +1.1546$），在 $1.0\sim 4.0\text{ GHz}$ 扫频范围内不出现 $\lambda/4$ 寄生短路零点（解 1 的 $130.90^\circ$ 支节会在 $1.65\text{ GHz}$ 发生 $\lambda/4$ 短路）。
+
+\subsection{ADS 原理图搭建与仿真验证}
+在 ADS 2026 中使用理想传输线模型（\texttt{TLIN}，$Z = 50\,\Omega$，$F = 2.4\text{ GHz}$）搭建图~\ref{fig:ads_sch_task2} 所示电路（\texttt{Task2\_Stub\_Match}），并在 ADS Data Display 中叠加未匹配负载与单支节匹配后的仿真曲线与 Smith 圆图（图~\ref{fig:ads_dds_task2}）。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{ads_sch_task2.png}
+    \caption{任务二：ADS 2026 理想传输线单支节阻抗匹配网络仿真原理图（\texttt{Task2\_Stub\_Match}）}
+    \label{fig:ads_sch_task2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{ads_dds_task2.png}
+    \caption{任务二：ADS Data Display 匹配前后对比（左：匹配前后 $S_{11}$ 频率响应；右：Smith 圆图及归一化负载位置 \texttt{m\_ZL} 与匹配点 \texttt{m4}）}
+    \label{fig:ads_dds_task2}
+\end{figure}
+
+由图~\ref{fig:ads_dds_task2} 的 ADS Marker 读数可得：
+\begin{itemize}
+    \item \textbf{归一化负载标定与中心频点匹配}：Smith 圆图上 Marker \texttt{m\_ZL} 清晰标出了 $2.400\text{ GHz}$ 处原始负载所在位置（$S = 0.500\angle -90.004^\circ$，归一化阻抗 $z_L = 0.600 - j0.800$）；经主线旋转与开路支节抵消后，匹配端 Marker \texttt{m1} 测得 $S_{11} = -81.221\text{ dB}$，Marker \texttt{m4} 位于圆心（$S = 8.689\times 10^{-5}\angle 75.691^\circ$，归一化输入阻抗 $z_{\text{in}} = 1.000 + j1.684\times 10^{-4}$），$\text{VSWR} = 1.000$，完全满足 $|S_{11}| < -20\text{ dB}$ 设计指标。
+    \item \textbf{-10 dB 工作带宽}：Marker \texttt{m2} 与 \texttt{m3} 分别位于 $f_L = 2.123\text{ GHz}$（$-9.999\text{ dB}$）与 $f_H = 2.647\text{ GHz}$（$-10.009\text{ dB}$），绝对工作带宽为 $\Delta f = 524.2\text{ MHz}$，相对带宽为 $21.84\%$。
+\end{itemize}
+
+\subsection{主传输线与开路支节电长度变化的影响}
+利用 \texttt{ParamSweep} 控件分别对主传输线电长度 $d$（$65^\circ\sim 85^\circ$，步长 $5^\circ$）及开路支节电长度 $l$（$39.10^\circ\sim 59.10^\circ$，步长 $5^\circ$）进行扫描，ADS Data Display 结果如图~\ref{fig:ads_dds_task2_tune} 所示，定量统计见表~\ref{tab:task2_tuning}。
+
+\begin{figure}[H]
+    \centering
+    \subfigure[主传输线电长度 $d$ 扫描（$65^\circ \sim 85^\circ$）]{
+        \includegraphics[width=0.475\textwidth]{ads_dds_task2_sweepD.png}
+    }
+    \hfill
+    \subfigure[并联开路支节电长度 $l$ 扫描（$39.10^\circ \sim 59.10^\circ$）]{
+        \includegraphics[width=0.475\textwidth]{ads_dds_task2_sweepL.png}
+    }
+    \caption{任务二：ADS 2026 传输线电长度变化扫描仿真结果}
+    \label{fig:ads_dds_task2_tune}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{单支节匹配网络电长度变化对匹配特性的影响（ADS 仿真数据）}
+    \label{tab:task2_tuning}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{参数偏移} & \textbf{谐振中心 $f_{\text{res}}$ (GHz)} & \textbf{2.4 GHz $S_{11}$ (dB)} & \textbf{谷值 $S_{11}$ (dB)} & \textbf{$Z_{\text{in}}$ (@2.4 GHz, $\Omega$)} & \textbf{-10 dB 带宽 (MHz)} \\
+        \midrule
+        标称值 ($75.00^\circ, 49.10^\circ$) & 2.400 & $-81.22$ & $-81.22$ & $50.00 + j0.01$ & 524.2 (21.84\%) \\
+        \midrule
+        $d - 10^\circ$ ($65.00^\circ$) & 2.576 & $-12.94$ & $-19.52$ & $31.87 + j3.57$ & 516.3 (21.51\%) \\
+        $d - 5^\circ$ ($70.00^\circ$) & 2.486 & $-18.75$ & $-25.94$ & $40.18 + j3.48$ & 528.8 (22.03\%) \\
+        $d + 5^\circ$ ($80.00^\circ$) & 2.319 & $-18.75$ & $-26.71$ & $59.29 - j8.60$ & 507.7 (21.15\%) \\
+        $d + 10^\circ$ ($85.00^\circ$) & 2.243 & $-12.94$ & $-21.05$ & $64.16 - j22.07$ & 482.4 (20.10\%) \\
+        \midrule
+        $l - 10^\circ$ ($39.10^\circ$) & 2.534 & $-15.47$ & $-19.13$ & $44.77 + j15.30$ & 641.2 (26.71\%) \\
+        $l - 5^\circ$ ($44.10^\circ$) & 2.466 & $-20.70$ & $-24.85$ & $48.34 + j8.96$ & 588.3 (24.51\%) \\
+        $l + 5^\circ$ ($54.10^\circ$) & 2.335 & $-18.95$ & $-24.29$ & $47.55 - j10.80$ & 451.7 (18.82\%) \\
+        $l + 10^\circ$ ($59.10^\circ$) & 2.272 & $-12.04$ & $-18.01$ & $39.47 - j20.39$ & 371.9 (15.49\%) \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+由图~\ref{fig:ads_dds_task2_tune} 与表~\ref{tab:task2_tuning} 可知：
+\begin{enumerate}
+    \item \textbf{电长度增大使中心频率向低频偏移}：由于 $\theta(f) = \theta_0 (f/f_0)$，增大 $d$ 或 $l$ 均会降低达到目标相移的谐振频点，使匹配谷点一致左移。
+    \item \textbf{主线 $d$ 主要影响导纳实部对准}：$d$ 偏离 $75^\circ$ 时端口电阻从 $31.87\,\Omega$ 变化至 $64.16\,\Omega$，而工作带宽变化相对平缓（$482\sim 529\text{ MHz}$）。
+    \item \textbf{支节 $l$ 对带宽的压缩效应显著}：开路支节电纳 $b_{\text{stub}} = \tan(\beta l)$ 的斜率随 $l$ 增大而急剧变陡，导致带宽从 $l=39.10^\circ$ 时的 $641.2\text{ MHz}$ 迅速收窄至 $l=59.10^\circ$ 时的 $371.9\text{ MHz}$。
+\end{enumerate}
+
+%-------------------- 五、任务三：不同阻抗匹配方法的性能比较 --------------------
+\section{任务三：不同阻抗匹配方法的性能比较}
+
+\subsection{同坐标系仿真对比与核心指标汇总}
+在 ADS 2026 中将原始负载（\texttt{Term1}）、L 型集总参数匹配网络（\texttt{Term2}）与传输线单支节匹配网络（\texttt{Term3}）置于同一原理图 \texttt{Task3\_Compare} 中联合仿真（图~\ref{fig:ads_sch_task3}），并在同一 ADS Data Display 坐标系中绘制三者的 $S_{11}$ 频率响应曲线（图~\ref{fig:ads_dds_task3}）。核心指标对比见表~\ref{tab:task3_comp}。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{ads_sch_task3.png}
+    \caption{任务三：ADS 2026 三种电路联合对比仿真原理图（\texttt{Task3\_Compare}）}
+    \label{fig:ads_sch_task3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{ads_dds_task3.png}
+    \caption{任务三：ADS Data Display 同坐标系对比曲线（\texttt{S(1,1)}=原始负载，\texttt{S(2,2)}=L型匹配，\texttt{S(3,3)}=单支节匹配）}
+    \label{fig:ads_dds_task3}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{三种电路在 $2.4\text{ GHz}$ 处的匹配指标与工作带宽汇总对比（ADS 仿真数据）}
+    \label{tab:task3_comp}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{匹配方案} & \textbf{2.4 GHz $S_{11}$ (dB)} & \textbf{2.4 GHz $Z_{\text{in}}$ ($\Omega$)} & \textbf{VSWR} & \textbf{-10 dB 频段 (GHz)} & \textbf{绝对 / 相对带宽} \\
+        \midrule
+        原始负载（未匹配） & $-6.021$ & $30.000 - j39.997$ & $3.000$ & 无（全程 $>-10\text{ dB}$） & $0\text{ MHz}$ ($0\%$) \\
+        L 型集总匹配网络 & $-101.238$ & $50.000 + j0.000$ & $1.000$ & $1.926 \sim 2.853$ & $927.2\text{ MHz}$ ($38.63\%$) \\
+        传输线单支节匹配网络 & $-81.221$ & $50.000 + j0.008$ & $1.000$ & $2.123 \sim 2.647$ & $524.2\text{ MHz}$ ($21.84\%$) \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\subsection{阻抗变换机理差异分析}
+\begin{enumerate}
+    \item \textbf{集总参数 L 型网络}：基于\textbf{准静态集总电抗的串并联谐振变换机理}。串联电感 $L_m$ 与并联电容 $C_m$ 通过有载品质因数 $Q = \sqrt{Z_0/R_L - 1} \approx 0.8165$ 将较低的 $30\,\Omega$ 实部升阻至 $50\,\Omega$，同时精确抵消负载容抗，仅涉及局域电磁场储能交换。
+    \item \textbf{传输线单支节网络}：基于\textbf{分布参数行波相移与驻波电纳抵消机理}。主传输线利用行波相位旋转 $2\beta d$ 将复阻抗沿等反射圆 $|\Gamma|=0.5$ 移至 $g=1$ 圆上（实部对准特性导纳），再通过开路支节内部驻波形成的等效容性电纳 $jY_0\tan(\beta l)$ 完全抵消剩余感性电纳。
+\end{enumerate}
+
+\subsection{频率选择性、带宽特性及工程应用特点}
+\begin{itemize}
+    \item \textbf{频率选择性与带宽特性}：图~\ref{fig:ads_dds_task3} 与表~\ref{tab:task3_comp} 表明，L 型集总匹配网络的 $-10\text{ dB}$ 带宽（$927.2\text{ MHz}$，$38.63\%$）约为单支节匹配网络（$524.2\text{ MHz}$，$21.84\%$）的 $1.77$ 倍，通带更平坦、频率选择性更缓和；单支节网络具有更强的频率选择性，且在 $3.5\sim 4.0\text{ GHz}$ 高频段因开路支节趋近 $\lambda/4$ 短路谐振点（$4.40\text{ GHz}$ 处完全短路）而迅速逼近 $0\text{ dB}$ 全反射。
+    \item \textbf{工程应用特点}：集总 L 型网络体积小巧、带宽较宽、调试灵活，适合低频至数 GHz（如 $2.4\text{ GHz}$ 射频前端、片上集成或分立贴片电路），但高频下受限于贴片元件寄生效应与自谐振频率；传输线单支节网络直接以微带线图形加工，无需分立元件、功率容量高、加工一致性好，适合微波与毫米波频段，但低频下占板面积较大且工作频带较窄。
+\end{itemize}
+
+\subsection{为什么单频点良好匹配不代表宽带匹配？}
+结合图~\ref{fig:ads_dds_task3} 可见，两种网络虽在 $2.400\text{ GHz}$ 处分别达到了 $-101.24\text{ dB}$ 和 $-81.22\text{ dB}$ 的优异匹配深度，但偏离 $2.4\text{ GHz}$ 后 $|S_{11}|$ 均显著恶化，原因在于：
+\begin{enumerate}
+    \item \textbf{负载自身的频率色散}：负载容抗 $X_{C_L}(f) = -1/(2\pi f C_L)$ 随频率变化（在 $1.0\sim 4.0\text{ GHz}$ 内从 $-96.0\,\Omega$ 变为 $-24.0\,\Omega$），负载端反射系数随频率不断漂移。
+    \item \textbf{集总元件频变斜率差异与 Bode-Fano 约束}：$\omega L_m$、$\omega C_m$ 与 $-1/(\omega C_L)$ 随频率变化方向与斜率各异，二阶单级匹配网络仅能在一个角频率 $\omega_0$ 上同时满足实虚部平衡；由 Bode-Fano 积分理论可知，含电抗负载的无耗匹配网络在通带带宽与最小反射系数之间存在根本的物理权衡制约。
+    \item \textbf{分布参数传输线的强电长度色散}：传输线电长度 $\theta(f) = \theta_0(f/f_0)$ 随频率线性增大，开路支节电纳 $Y_0\tan(\beta_0 l \cdot f/f_0)$ 呈非线性正切函数急剧变化，叠加主传输线相移偏差，使单支节网络在远离中心频率时迅速失配。工程上若需宽带匹配，需采用多节阶梯变换或切比雪夫宽带匹配结构。
+\end{enumerate}
+
+%-------------------- 第六章 实验总结 --------------------
+\section{实验总结}
+本实验基于 Keysight ADS 2026 完成了 $2.4\text{ GHz}$ 复数负载 $Z_L \approx 30 - j40\,\Omega$ 至 $50\,\Omega$ 系统的集总参数 L 型与传输线单支节匹配网络设计与仿真对比：
+\begin{enumerate}
+    \item 集总参数 L 型低通网络（$L_m = 4.2767\text{ nH}$，$C_m = 1.0829\text{ pF}$）在 $2.4\text{ GHz}$ 处测得 $S_{11} = -101.238\text{ dB}$，$Z_{\text{in}} \approx 50.00\,\Omega$，$-10\text{ dB}$ 工作带宽为 $927.2\text{ MHz}$（$38.63\%$）。
+    \item 理想传输线单支节网络（$d = 75.00^\circ$，$l = 49.10^\circ$）在 $2.4\text{ GHz}$ 处测得 $S_{11} = -81.221\text{ dB}$，$Z_{\text{in}} \approx 50.00\,\Omega$，$-10\text{ dB}$ 工作带宽为 $524.2\text{ MHz}$（$21.84\%$）。
+    \item 通过匹配前后对比、Smith 圆图路径与负载标定、参数扫描及机理对比，系统验证了单频匹配网络对元件/电长度偏差的敏感性及单频匹配向宽带匹配拓展的物理约束。
+\end{enumerate}
+
+%-------------------- 参考文献 --------------------
+\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{9}
+\bibitem{pozar} David M. Pozar. 微波工程（第4版）[M]. 张肇仪等译. 电子工业出版社, 2015.
+\bibitem{ludwig} Reinhold Ludwig, Gene Bogdanov. 射频电路设计——理论与应用（第2版）[M]. 王子宇等译. 电子工业出版社, 2013.
+\bibitem{ads} Keysight Technologies. PathWave Advanced Design System (ADS) 2026 S-Parameter Simulation \& Data Display User Guide [Z]. 2025.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,9 @@
+Options ResourceUsage=yes UseNutmegFormat=no EnableOptim=no TopDesignName="task2_l_p5"
+Port:Term1 n1 0 Num=1 Z=50 Ohm
+TLIN:TL_stub n1 n_open Z=50 Ohm E=54.10474454 deg F=2.4 GHz
+R:R_open n_open 0 R=1e12 Ohm
+TLIN:TL_main n1 n2 Z=50 Ohm E=74.99893397 deg F=2.4 GHz
+R:R1 n2 n3 R=30 Ohm
+C:C1 n3 0 C=1.658 pF
+SweepPlan:SP_Plan Start=1.0 GHz Stop=4.0 GHz Step=1 MHz
+S_Param:SP1 SweepVar="freq" SweepPlan="SP_Plan" CalcS=yes CalcZ=yes

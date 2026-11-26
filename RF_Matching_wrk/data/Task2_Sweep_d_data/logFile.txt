@@ -1,0 +1,43 @@
+
+hpeesofsim (*) 630.shp Jul  1 2025, MINT version 5
+    (64-bit windows built: Tue Jul 01, 2025 18:06:08 -0700)
+
+***** Simulation started at Thu Nov 26 14:25:50 2026
+      Running on host: "DESKTOP-PO94OTQ"
+      In Directory: "c:\Users\chen\Desktop\RF\RF_Matching_wrk\data"
+      Process ID: 30212
+
+Parsing the netlist ...
+
+Warning detected by hpeesofsim during netlist parsing.
+    Unrecognizable scale factor `deg' ignored
+
+Flattening the netlist ...
+
+Warning detected by hpeesofsim in topology check during circuit set up.
+    Number of nodes with only one device attached (topology corrected): 1
+
+
+CT Sweep1[1] <Task2_Sweep_d.net>   d_deg=(65->85)
+
+SP Sweep1[1].SP1[1/5] <Task2_Sweep_d.net>  d_deg=65  freq=(1 GHz->4 GHz)
+
+
+SP Sweep1[1].SP1[2/5] <Task2_Sweep_d.net>  d_deg=70  freq=(1 GHz->4 GHz)
+
+
+SP Sweep1[1].SP1[3/5] <Task2_Sweep_d.net>  d_deg=75  freq=(1 GHz->4 GHz)
+
+
+SP Sweep1[1].SP1[4/5] <Task2_Sweep_d.net>  d_deg=80  freq=(1 GHz->4 GHz)
+
+
+SP Sweep1[1].SP1[5/5] <Task2_Sweep_d.net>  d_deg=85  freq=(1 GHz->4 GHz)
+
+Checking for unresolved variables ...
+Flushing data (please wait) ...
+     ... data flush done.
+
+Resource usage:
+  Total stopwatch time     =     0.90 seconds.
+
